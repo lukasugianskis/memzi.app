@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memzi - IGCSE Study Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Manrope', -apple-system, sans-serif;
+    }
+
+    body {
+      background: #ffffff;
+      color: #3B3B3B;
+    }
+
+    /* Navigation */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 25px 200px;
+      background: white;
+      position: relative;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      height: 35px;
+      width: auto;
+      object-fit: contain;
+      border-radius: 2px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 25px;
+    }
+
+    /* Dropdown container */
+    .dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .dropdown-btn {
+      background: none;
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      color: #3B3B3B;
+      cursor: pointer;
+      padding: 8px 0;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: color 0.2s;
+      letter-spacing: -0.03em;
+    }
+
+    .dropdown-btn:hover {
+      color: #666;
+    }
+
+    .dropdown-arrow {
+      font-size: 12px;
+      transition: transform 0.2s;
+    }
+
+    .dropdown.active .dropdown-arrow {
+      transform: rotate(180deg);
+    }
+
+    /* Dropdown menu */
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      margin-top: 10px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      padding: 8px 0;
+      min-width: 180px;
+      z-index: 1000;
+    }
+
+    .dropdown.active .dropdown-menu {
+      display: block;
+    }
+
+    .dropdown-item {
+      display: block;
+      padding: 12px 20px;
+      color: #3B3B3B;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.2s;
+      letter-spacing: -0.03em;
+    }
+
+    .dropdown-item:hover {
+      background: #f5f5f5;
+    }
+
+    /* Login button */
+    .login-btn {
+      background: #182940;
+      color: white;
+      border: none;
+      padding: 7px 25px;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+      letter-spacing: -0.03em;
+    }
+
+    .login-btn:hover {
+      background: #0f1927;
+      transform: translateY(-1px);
+    }
+
+    /* Mobile menu button */
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: #3B3B3B;
+      cursor: pointer;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .navbar {
+        padding: 20px;
+      }
+
+      .nav-right {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        flex-direction: column;
+        padding: 20px;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        gap: 15px;
+      }
+
+      .nav-right.active {
+        display: flex;
+      }
+
+      .mobile-menu-btn {
+        display: block;
+      }
+
+      .dropdown-menu {
+        position: static;
+        transform: none;
+        box-shadow: none;
+        padding-left: 20px;
+      }
+    }
+
+    /* Liquid Glass Banner */
+    .glass-banner {
+      width: 1265px;
+      height: 93px;
+      margin: 20px auto;
+      border-radius: 24px;
+      position: relative;
+      overflow: hidden;
+      
+      /* Pure liquid glass effect - no shadows */
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(80px) saturate(250%) brightness(1.25) contrast(1.1);
+      -webkit-backdrop-filter: blur(80px) saturate(250%) brightness(1.25) contrast(1.1);
+      
+      /* Glass borders with refraction - no box shadow */
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 1),
+                  inset 0 -1px 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    /* Gradient overlay for glass refraction */
+    .glass-banner::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60%;
+      background: linear-gradient(180deg, 
+        rgba(255, 255, 255, 0.5) 0%, 
+        rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+    }
+
+    @media (max-width: 1300px) {
+      .glass-banner {
+        width: 95%;
+        max-width: 1265px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="logo">
+      <img src="memziicon.png" alt="Memzi Logo" class="logo-icon">
+    </div>
+
+    <div class="nav-right">
+      <!-- Dropdown 1: Features -->
+      <div class="dropdown">
+        <button class="dropdown-btn">
+          Features
+          <i class="fa-solid fa-angle-down dropdown-arrow"></i>
+        </button>
+        <div class="dropdown-menu">
+          <a href="#" class="dropdown-item">AI Practice</a>
+          <a href="#" class="dropdown-item">Progress Tracking</a>
+          <a href="#" class="dropdown-item">Spaced Repetition</a>
+          <a href="#" class="dropdown-item">Question Bank</a>
+        </div>
+      </div>
+
+      <!-- Dropdown 2: Schools -->
+      <div class="dropdown">
+        <button class="dropdown-btn">
+          Schools
+          <i class="fa-solid fa-angle-down dropdown-arrow"></i>
+        </button>
+        <div class="dropdown-menu">
+          <a href="#" class="dropdown-item">For Teachers</a>
+          <a href="#" class="dropdown-item">For Schools</a>
+          <a href="#" class="dropdown-item">Pricing</a>
+          <a href="#" class="dropdown-item">Contact Us</a>
+        </div>
+      </div>
+
+      <!-- Dropdown 3: More -->
+      <div class="dropdown">
+        <button class="dropdown-btn">
+          More
+          <i class="fa-solid fa-angle-down dropdown-arrow"></i>
+        </button>
+        <div class="dropdown-menu">
+          <a href="#" class="dropdown-item">About Us</a>
+          <a href="#" class="dropdown-item">Blog</a>
+          <a href="#" class="dropdown-item">Help Center</a>
+          <a href="#" class="dropdown-item">Privacy Policy</a>
+        </div>
+      </div>
+
+      <!-- Login Button -->
+      <button class="login-btn">Login</button>
+    </div>
+
+    <!-- Mobile Menu Button -->
+    <button class="mobile-menu-btn">☰</button>
+  </nav>
+
+  <!-- Liquid Glass Banner -->
+  <div class="glass-banner"></div>
+
+  <script>
+    // Dropdown toggle functionality
+    const dropdowns = document.querySelectorAll('.dropdown');
+    
+    dropdowns.forEach(dropdown => {
+      const btn = dropdown.querySelector('.dropdown-btn');
+      
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        
+        // Close other dropdowns
+        dropdowns.forEach(other => {
+          if (other !== dropdown) {
+            other.classList.remove('active');
+          }
+        });
+        
+        // Toggle current dropdown
+        dropdown.classList.toggle('active');
+      });
+    });
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', () => {
+      dropdowns.forEach(dropdown => {
+        dropdown.classList.remove('active');
+      });
+    });
+
+    // Mobile menu toggle
+    const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+    const navRight = document.querySelector('.nav-right');
+
+    mobileMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      navRight.classList.toggle('active');
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>C1</title>
+</head>
+<body>
+
+<iframe src="question-template.html" id="quiz" style="width:100%; height:100vh; border:none;"></iframe>
+
+<script>
+const questionData = {
+  topic: "B5: Human Nutrition",
+  progress: 60,
+  question: `What is the primary function of the <span class="blue">Large Intestine</span>?`,
+  answers: [
+    { text: "It absorbs remaining salts", correct: true },
+    { text: "It chemically digests food", correct: false },
+    { text: "It produces digestive enzymes", correct: false },
+    { text: "It stores bile", correct: false }
+  ]
+};
+
+window.onload = () => {
+  const iframe = document.getElementById("quiz").contentWindow;
+  iframe.loadQuestion(questionData);
+};
+</script>
+
+</body>
+</html>

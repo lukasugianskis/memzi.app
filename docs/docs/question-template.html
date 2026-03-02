@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Memzi | C1</title>
+  <link rel="icon" href="favicon.ico" type="image/ico">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Zalando+Sans+Expanded:ital,wght@0,200..900;1,200..900&display=swap');
+</style>
+  <style>
+    :root{
+      --accent:#00C1FF; --accent-2:#00B1EA; --muted:#5B5B5B;
+      --border:#E4E4E4; --success:#2ecc71; --danger:#e74c3c;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%; scroll-behavior:smooth;}
+    body{
+      font-family: Inter, system-ui, Arial, serif;
+      background:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      color:var(--muted);
+      overflow:auto;
+        overflow-y: hidden;
+      overflow-x: hidden;
+    }
+
+    /* Layout: centered fixed canvas to match pasted2 exactly */
+    .container {
+      position: relative;
+      width: 1363px;
+      height: 812.54px;
+      background: transparent;
+      margin: 0 auto;
+      overflow: visible;
+    }
+
+    .close-x {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      left: 321.89px;
+      top: 52px;
+      background-image: url('/docs/closenew.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-color: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .title {
+      text-align: center;
+        margin-top: 55px;
+      color: #6D6D6D;
+      font-size: 22px;
+      font-weight: 700;
+      font-family: 'Zalando Sans Expanded', sans-serif;
+    }
+
+    .status-circle {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      right: 321.89px;
+      top: 52px;
+      background-image: url('/docs/settingsQ.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+    }
+
+    .progress-bar {
+      position: relative;
+      width: 895px;
+      height: 20.67px;
+      margin: auto;
+      width: 53%;
+      margin-top: 40px;
+      background: #eeeeee;
+      border-radius: 21.71px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    .progress-fill {
+      position: absolute;
+      width: 0%;
+      height: 100%;
+      /* two-tone vertical: top slightly darker (accent-2), bottom lighter (accent) */
+      background: var(--accent);
+      border-radius: 21.71px;
+      transition: width .35s ease;
+    }
+
+    .stats-card {
+      position: absolute;
+      width: 317.82px;
+      height: 58.08px;
+      left: 521.93px;
+      top: 178.48px;
+      background: white;
+      border-radius: 73.26px;
+      border: 2.27px solid #E4E4E4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      gap: 12px;
+      /* allow relative positioning for floating bubbles */
+      position: absolute;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative; /* bubble anchor */
+    }
+
+    .stat-icon {
+      width: 24px;
+      height: 24px;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .star-icon { background-image: url('/docs/coin.png'); }
+    .heart-icon { background-image: url('/docs/heart.png'); }
+    .xp-icon { background-image: url('/docs/xp2.png'); }
+
+    .stat-number {
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .stat-orange { color: #FF8B00; }
+    .stat-red { color: #E62E49; }
+    .stat-xp { color: #E27BFE; font-size: 22px; font-weight: 700; }
+
+    .divider { width:1px;height:30px;background:#E4E4E4;margin:0 12px }
+
+    .question-card {
+      position: absolute;
+      width: 622.07px;
+      height: 158.03px;
+      left: 369.84px;
+      top: 270.59px;
+      background: white;
+      border-radius: 32.34px;
+      border: 2.27px solid #E4E4E4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .question-text {
+      color: #5B5B5B;
+      font-size: 22.87px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-top: 40px;
+    }
+
+    .highlight { color: var(--accent); }
+
+    .discovered-badge {
+      position: absolute;
+      width: 125.69px;
+      height: 36.52px;
+      left: 618px;
+      top: 18px;
+      background: white;
+      border-radius: 73.26px;
+      border: 2.27px solid #E4E4E4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14.67px;
+      font-weight: 700;
+      color: var(--accent);
+      z-index: 10;
+      transform: translate(-50%, 0);
+      margin-left: -311.035px;
+    }
+
+    .answer-option {
+      position: absolute;
+      width: 622.07px;
+      height: 60.06px;
+      left: 369.84px;
+      background: white;
+      border-radius: 73.26px;
+      border: 2.27px solid #E4E4E4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform .12s ease, box-shadow .12s ease, background .12s ease, border-color .12s ease, opacity .12s ease;
+      color: var(--muted);
+      font-size: 18.33px;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .answer-option:hover { transform: translateY(0px); background-color: #f7f7f7; }
+
+    .answer-1 { top: 462.66px; }
+    .answer-2 { top: 536.56px; }
+    .answer-3 { top: 610.48px; }
+    .answer-4 { top: 684.41px; }
+
+    .answer-text { padding: 0 12px; }
+
+    .answer-option.selected {
+      background: var(--accent);
+      border-color: var(--accent-2);
+      color: white;
+    }
+
+    .answer-option.correct { background: var(--success); border-color: var(--success); color: #fff; }
+    .answer-option.wrong { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+    .answer-option.disabled{ opacity:.6; pointer-events:none }
+
+    .answer-option.animate-correct {
+      animation: correct-pop .6s cubic-bezier(.2,.9,.3,1);
+      transform-origin: center;
+      box-shadow: 0 8px 20px rgba(46,204,113,0.08);
+    }
+    .answer-option.animate-wrong {
+      animation: wrong-shake .35s ease-out;
+      box-shadow: 0 6px 10px rgba(231,76,60,0.06);
+    }
+
+    .question-card.glow-correct {
+      box-shadow: 0 10px 30px rgba(34,197,94,0.05);
+      transition: box-shadow .25s ease;
+    }
+    .question-card.glow-wrong {
+      box-shadow: 0 10px 30px rgba(231,76,60,0.05);
+      transition: box-shadow .25s ease;
+    }
+
+    .feedback{font-weight:600;color:#333;font-size:15px}
+
+    /* stat feedback visuals */
+    .stat-bubble {
+      position: absolute;
+      right: -8px;
+      top: -26px;
+      background: var(--accent);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      transform-origin: center;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 30;
+      visibility: hidden;
+    }
+    @keyframes float-up {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-28px) scale(0.98); opacity: 0; }
+    }
+    .stat-bubble.animate {
+      animation: float-up .9s ease forwards;
+    }
+
+    @keyframes bump {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    .stat-icon.bump { animation: bump .45s cubic-bezier(.2,.9,.3,1); }
+
+    @keyframes life-shake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      50% { transform: translateX(4px); }
+      75% { transform: translateX(-2px); }
+      100% { transform: translateX(0); }
+    }
+    .stat-icon.life-shake { animation: life-shake .45s ease; }
+
+    .stat-number.temp-success { color: var(--success); transition: color .6s ease; }
+    .stat-number.temp-danger { color: var(--danger); transition: color .6s ease; }
+
+    .question-card .question-text .highlight {border-radius: 4px; color: var(--accent); }
+
+    /* NAV ARROWS */
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 20%;
+      border: 2px solid var(--border);
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity .18s ease, transform .12s ease, box-shadow .12s ease;
+      z-index: 40;
+    }
+    .nav-btn:active { transform: translateY(-50%) scale(.98); }
+    .nav-btn svg { width: 20px; height: 20px; fill: var(--muted); }
+
+    .nav-left { left: 14px; }
+    .nav-right { right: 14px; }
+
+    .nav-btn.disabled-nav { opacity: .36; cursor: default; pointer-events: none; box-shadow: none; }
+    .nav-btn.disabled-nav svg { fill: #cfcfcf; }
+
+    /* show focus outlines for accessibility */
+    .nav-btn:focus { outline: 3px solid rgba(234, 234, 234, 0.12); }
+
+    .footer {
+      position: absolute;
+      left: 370px;
+      top: 860px;
+      color: #999;
+      max-width: 622.07px;
+      text-align: right;
+      visibility: hidden;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1400px) { .container { transform: scale(0.9); transform-origin: center; } }
+    @media (max-width: 1200px) { .container { transform: scale(0.8); transform-origin: center; } }
+    @media (max-width: 1024px) {
+      .container { transform: scale(0.7); transform-origin: center; width:100%; height:auto; min-height:600px; }
+      body { padding: 40px 20px; }
+      .question-card, .progress-bar, .stats-card, .footer, .discovered-badge, .answer-option {
+        position: static !important;
+        left: auto !important;
+        top: auto !important;
+        transform: none !important;
+        margin: 10px auto;
+      }
+      .answer-option { width: 100%; max-width: 500px; height: 55px; }
+      .question-card { max-width: 500px; padding: 20px; }
+      .progress-bar { width: 100%; max-width: 500px; height: 15px; }
+      .stats-card { max-width: 500px; justify-content: space-around; padding: 0 15px; }
+      .footer { text-align: right; max-width: 500px; }
+      .discovered-badge { position: absolute; top: -15px; right: 20px; width: 100px; height: 30px; }
+      /* hide far-left/right nav on smaller screens (we show inline controls) */
+      .nav-btn { display: none; }
+    }
+    @media (max-width: 768px) { .container { transform: none; display:flex; flex-direction:column; align-items:center; gap:20px; padding:20px; width:100%; height:auto; } }
+    @media (max-width: 480px) {
+      .title { font-size:16px; }
+      .stat-number, .stat-xp { font-size:14px; }
+      .question-text { font-size:20px; }
+      .answer-option { font-size:14px; padding:10px; }
+      .discovered-badge { width:80px; height:25px; font-size:11px; top:-12px; }
+      .close-x { width:16px; height:16px; left: 15px; top: 15px; }
+    }
+    @media (max-width: 360px) {
+      .stats-card { flex-direction:column; height:auto; padding:15px; gap:10px; border-radius:20px; }
+      .stat-item { flex-direction:row; width:100%; justify-content:center; }
+      .divider { display:none; }
+      .question-text { font-size:18px; }
+      .discovered-badge { top:-10px; right:10px; width:70px; height:22px; font-size:10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="app">
+    <button id="closeBtn" class="close-x" title="Close" aria-label="Close"></button>
+    <div class="title" id="quizTitle">Quiz</div>
+    <div class="status-circle" id="statusCircle" title="Status"></div>
+
+    <div class="progress-bar" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="stats-card" id="statsCard">
+      <div class="stat-item"><div class="stat-icon star-icon" aria-hidden="true"></div><div class="stat-number stat-orange" id="scoreStars">0</div></div>
+      <div class="divider" aria-hidden="true"></div>
+      <div class="stat-item"><div class="stat-icon heart-icon" aria-hidden="true"></div><div class="stat-number stat-red" id="lives">3</div></div>
+      <div class="divider" aria-hidden="true"></div>
+      <div class="stat-item"><div class="stat-icon xp-icon" aria-hidden="true"></div><div class="stat-xp" id="xp">0XP</div></div>
+    </div>
+
+    <section class="question-card" id="questionCard">
+      <div class="discovered-badge" id="badge">Discovered</div>
+      <div class="question-text" id="questionText">Loading...</div>
+    </section>
+
+    <div id="answers" class="answers-list" role="list" aria-label="Answers"></div>
+
+    <div id="feedback" class="feedback" aria-live="polite" style="position:absolute; left:369.84px; top:820px; max-width:622.07px;"></div>
+
+    <footer class="footer"><small id="progressText">0 / 0</small></footer>
+
+    <!-- Navigation buttons (far left / far right) -->
+    <button id="prevBtn" class="nav-btn nav-left" aria-label="Previous question" title="Previous question">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+    </button>
+    <button id="nextBtn" class="nav-btn nav-right" aria-label="Next question" title="Next question">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>
+    </button>
+  </div>
+
+  <script>
+  (function () {
+    const qs = (s) => document.querySelector(s);
+    const qAll = (s) => Array.from(document.querySelectorAll(s));
+
+    // DOM refs
+    const questionText = qs('#questionText');
+    const answersEl = qs('#answers');
+    const feedbackEl = qs('#feedback');
+    const progressFill = qs('#progressFill');
+    const progressText = qs('#progressText');
+    const scoreStars = qs('#scoreStars');
+    const xpEl = qs('#xp');
+    const livesEl = qs('#lives');
+    const quizTitle = qs('#quizTitle');
+    const badge = qs('#badge');
+    const closeBtn = qs('#closeBtn');
+    const questionCard = qs('#questionCard');
+    const statsCard = qs('#statsCard');
+
+    const prevBtn = qs('#prevBtn');
+    const nextBtn = qs('#nextBtn');
+
+    // Auto-advance
+    let autoAdvanceTimer = null;
+    const AUTO_ADVANCE_DELAY = 1400; // ms
+
+    // Default quiz (embedded)
+    const defaultQUIZ = {
+      title: 'B5: Human Nutrition',
+      badgeText: 'Discovered',
+      settings: { lives: 3, scorePerCorrect: 1, xpPerCorrect: 15, xpPerWrong: 0 },
+      feedback: { correct: 'Correct — nice!', incorrect: 'Incorrect — the correct answer is highlighted.' },
+      questions: [
+        {
+          question: 'What is the primary function of the Large\\nIntestine?',
+          answers: [
+            'It absorbs remaining salts and water',
+            'It chemically digests food',
+            'It produces digestive enzymes',
+            'It stores bile'
+          ],
+          correct: 0,
+          highlight: ['Large','Intestine'] // example: highlight words in question
+        },
+        {
+          question: 'Which vitamin is fat-soluble?',
+          answers: ['Vitamin C', 'Vitamin B12', 'Vitamin A', 'Vitamin B6'],
+          correct: 2,
+          // or use inline **bold** markers: 'Which **vitamin** is fat-soluble?'
+        }
+      ],
+      results: { title: 'Quiz complete', message: 'Check your answers and replay to improve your score.' }
+    };
+
+    // Param helper
+    function param(name) {
+      return new URLSearchParams(location.search).get(name);
+    }
+
+    // Robust loadExternal: detect .json vs .js by stripping query/hash from file param
+    function loadExternal(fileOrEmpty) {
+      return new Promise((resolve, reject) => {
+        if (!fileOrEmpty) return resolve(defaultQUIZ);
+
+        // preserve original for network request, but use a stripped base to decide type
+        const raw = String(fileOrEmpty);
+        const base = raw.split(/[?#]/)[0].toLowerCase();
+
+        // JSON case
+        if (base.endsWith('.json')) {
+          fetch(new URL(raw, location.href).href, { cache: 'no-cache' }).then(r => {
+            if (!r.ok) throw new Error('Failed to fetch ' + raw + ' (status ' + r.status + ')');
+            return r.json();
+          }).then(json => resolve(json)).catch(reject);
+          return;
+        }
+
+        // JS case: inject script and expect it to set window.QUIZ
+        if (base.endsWith('.js')) {
+          // remove any previously injected script for cleanliness
+          const existing = document.getElementById('external-quiz-script');
+          existing && existing.remove();
+
+          // clear any previous window.QUIZ so we know the new script set it
+          try { delete window.QUIZ; } catch (e) { window.QUIZ = undefined; }
+
+          const s = document.createElement('script');
+          s.id = 'external-quiz-script';
+          s.async = true;
+          s.src = new URL(raw, location.href).href;
+          s.onload = () => {
+            // If the script set window.QUIZ, resolve with it. Otherwise fail fast.
+            if (window.QUIZ) {
+              resolve(window.QUIZ);
+            } else {
+              reject(new Error('Loaded script but window.QUIZ not defined'));
+            }
+          };
+          s.onerror = () => reject(new Error('Failed to load script ' + raw));
+          document.body.appendChild(s);
+          return;
+        }
+
+        // fallback: try fetching as JSON first, then as script (rare)
+        fetch(new URL(raw, location.href).href, { cache: 'no-cache' }).then(r => {
+          if (!r.ok) throw new Error('Failed to fetch ' + raw + ' (status ' + r.status + ')');
+          return r.text();
+        }).then(text => {
+          // attempt to parse as JSON
+          try {
+            const parsed = JSON.parse(text);
+            resolve(parsed);
+          } catch (e) {
+            // not JSON -> try injecting as script string
+            try {
+              // unsafe eval-like injection: create a blob script to execute it
+              const blob = new Blob([text], { type: 'text/javascript' });
+              const blobUrl = URL.createObjectURL(blob);
+              const s2 = document.createElement('script');
+              s2.id = 'external-quiz-script';
+              s2.async = true;
+              s2.src = blobUrl;
+              // clear previous window.QUIZ for detection
+              try { delete window.QUIZ; } catch (err) { window.QUIZ = undefined; }
+              s2.onload = () => {
+                URL.revokeObjectURL(blobUrl);
+                if (window.QUIZ) {
+                  resolve(window.QUIZ);
+                } else {
+                  reject(new Error('Loaded script content but window.QUIZ not defined'));
+                }
+              };
+              s2.onerror = () => { URL.revokeObjectURL(blobUrl); reject(new Error('Failed to execute script content')); };
+              document.body.appendChild(s2);
+            } catch (err) {
+              reject(err);
+            }
+          }
+        }).catch(reject);
+      });
+    }
+
+    // Helper: safe regex escape
+    function escapeRegExp(str) {
+      return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    // Format question text with highlight support:
+    // - q.highlight can be string or array of strings (substrings to highlight)
+    // - inline **bold** text in question string will also be highlighted
+    function formatQuestionText(q) {
+      let text = String(q.question || '');
+      // transform **bold** markers to highlight
+      text = text.replace(/\*\*(.+?)\*\*/g, function(_, m) {
+        return '<span class="highlight">' + m + '</span>';
+      });
+
+      // newlines -> <br>
+      text = text.replace(/\n/g, '<br>');
+
+      // highlight substrings specified in question.highlight
+      if (q.highlight) {
+        const highlights = Array.isArray(q.highlight) ? q.highlight : [q.highlight];
+        highlights.forEach(h => {
+          if (!h) return;
+          // create case-insensitive global regex for the substring
+          const re = new RegExp(escapeRegExp(h), 'gi');
+          text = text.replace(re, (match) => `<span class="highlight">${match}</span>`);
+        });
+      }
+
+      return text;
+    }
+
+    // Animate numeric change
+    function easeOutCubic(t){ return 1 - Math.pow(1 - t, 3); }
+    function animateNumber(el, from, to, duration = 600, suffix = '') {
+      const start = performance.now();
+      const change = to - from;
+      if (change === 0) { el.textContent = `${to}${suffix}`; return; }
+      function frame(now) {
+        const p = Math.min(1, (now - start) / duration);
+        const val = Math.round(from + change * easeOutCubic(p));
+        el.textContent = `${val}${suffix}`;
+        if (p < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // Show small floating bubble (+XP, +1 coin, -1 life)
+    function showBubble(containerEl, text, options = {}) {
+      const bubble = document.createElement('div');
+      bubble.className = 'stat-bubble';
+      bubble.textContent = text;
+      if (options.background) bubble.style.background = options.background;
+      containerEl.appendChild(bubble);
+      // force reflow then animate
+      void bubble.offsetHeight;
+      bubble.classList.add('animate');
+      bubble.addEventListener('animationend', () => bubble.remove());
+      // fallback remove after 1s
+      setTimeout(() => bubble.remove(), 1100);
+    }
+
+    // small icon bump or life shake
+    function bumpIcon(iconEl, type) {
+      if (!iconEl) return;
+      if (type === 'life') {
+        iconEl.classList.add('life-shake');
+        iconEl.addEventListener('animationend', () => iconEl.classList.remove('life-shake'), { once: true });
+      } else {
+        iconEl.classList.add('bump');
+        iconEl.addEventListener('animationend', () => iconEl.classList.remove('bump'), { once: true });
+      }
+    }
+
+    // Main engine
+    function makeQuiz(data) {
+      const cfg = Object.assign({
+        title: 'Quiz',
+        badgeText: 'Discovered',
+        settings: { lives: 3, scorePerCorrect: 1, xpPerCorrect: 10, xpPerWrong: 0 },
+        feedback: { correct: 'Correct!', incorrect: 'Incorrect' },
+        questions: [],
+        results: { title: 'Results', message: '' }
+      }, data || {});
+
+      cfg.settings = Object.assign({ lives: 3, scorePerCorrect: 1, xpPerCorrect: 10, xpPerWrong: 0 }, cfg.settings || {});
+      cfg.feedback = Object.assign({ correct: 'Correct!', incorrect: 'Incorrect' }, cfg.feedback || {});
+
+      let idx = 0, score = 0, xp = 0, lives = cfg.settings.lives || 3, answered = false;
+      const total = (cfg.questions || []).length;
+
+      quizTitle.textContent = cfg.title || 'Quiz';
+      badge.textContent = cfg.badgeText || 'Discovered';
+
+      function clearAutoAdvance() {
+        if (autoAdvanceTimer) { clearTimeout(autoAdvanceTimer); autoAdvanceTimer = null; }
+      }
+
+      function updateNavButtons() {
+        // prev enabled if idx > 0 and there are questions
+        const canPrev = total > 0 && idx > 0;
+        const canNext = total > 0 && idx < total - 1;
+        if (canPrev) {
+          prevBtn.classList.remove('disabled-nav');
+          prevBtn.setAttribute('aria-disabled', 'false');
+          prevBtn.disabled = false;
+        } else {
+          prevBtn.classList.add('disabled-nav');
+          prevBtn.setAttribute('aria-disabled', 'true');
+          prevBtn.disabled = true;
+        }
+        if (canNext) {
+          nextBtn.classList.remove('disabled-nav');
+          nextBtn.setAttribute('aria-disabled', 'false');
+          nextBtn.disabled = false;
+        } else {
+          nextBtn.classList.add('disabled-nav');
+          nextBtn.setAttribute('aria-disabled', 'true');
+          nextBtn.disabled = true;
+        }
+      }
+
+      function updateStats(silent = false) {
+        // update bar instantly but animate numbers smoothly
+        const fillPct = total ? Math.round((idx / total) * 100) + '%' : '0%';
+        progressFill.style.width = fillPct;
+        progressText.textContent = `${Math.min(idx, total)} / ${total}`;
+
+        // nav buttons depend on idx
+        updateNavButtons();
+
+        // If silent, set values directly
+        if (silent) {
+          scoreStars.textContent = score;
+          xpEl.textContent = xp + 'XP';
+          livesEl.textContent = lives;
+          return;
+        }
+
+        // animate numbers (capture current DOM numbers)
+        const curScore = Number(scoreStars.textContent) || 0;
+        const curXP = parseInt((xpEl.textContent || '0').replace(/\D/g,''), 10) || 0;
+        const curLives = Number(livesEl.textContent) || 0;
+
+        // animate each
+        animateNumber(scoreStars, curScore, score, 600, '');
+        animateNumber(xpEl, curXP, xp, 700, 'XP');
+        animateNumber(livesEl, curLives, lives, 600, '');
+      }
+
+      function goNext() {
+        clearAutoAdvance();
+        // if we're at last question, show results
+        if (idx >= total - 1) {
+          idx = total; // move to results state
+          showResults();
+          return;
+        }
+        idx++;
+        renderQuestion(idx);
+      }
+
+      function goPrev() {
+        clearAutoAdvance();
+        if (idx <= 0) {
+          return;
+        }
+        // If currently at results (idx === total), go to last question
+        if (idx >= total) {
+          idx = Math.max(0, total - 1);
+          renderQuestion(idx);
+          return;
+        }
+        idx--;
+        renderQuestion(idx);
+      }
+
+      // attach nav handlers (these live in outer scope but refer to closure idx)
+      prevBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        goPrev();
+      });
+      nextBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        goNext();
+      });
+
+      function renderQuestion(i) {
+        clearAutoAdvance();
+        questionCard.classList.remove('glow-correct', 'glow-wrong');
+        answered = false;
+        feedbackEl.textContent = '';
+        answersEl.innerHTML = '';
+
+        // bounds check
+        if (!cfg.questions || !cfg.questions.length) {
+          questionText.textContent = 'No question';
+          updateStats(true);
+          return;
+        }
+
+        // results view check
+        if (i >= total) {
+          showResults();
+          return;
+        }
+
+        const q = cfg.questions[i];
+        if (!q) {
+          questionText.textContent = 'No question';
+          return;
+        }
+
+        // use formatQuestionText to inject highlight spans
+        questionText.innerHTML = formatQuestionText(q);
+
+        q.answers.forEach((a, aIndex) => {
+          const option = document.createElement('div');
+          option.className = 'answer-option answer-' + (aIndex + 1);
+          option.tabIndex = 0;
+          option.dataset.index = aIndex;
+
+          const txt = document.createElement('div');
+          txt.className = 'answer-text';
+          txt.innerHTML = a;
+
+          option.appendChild(txt);
+          option.addEventListener('click', () => onSelect(aIndex, option, q.correct));
+          option.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              option.click();
+            } else if (/^[1-4]$/.test(ev.key)) {
+              const n = Number(ev.key) - 1;
+              const other = qAll('.answer-option')[n];
+              if (other && !other.classList.contains('disabled')) other.click();
+            }
+          });
+
+          answersEl.appendChild(option);
+        });
+
+        updateStats(true);
+      }
+
+      function disableAnswers() {
+        qAll('.answer-option').forEach(b => b.classList.add('disabled'));
+      }
+
+      function onSelect(selectedIndex, el, correctIndex) {
+        if (answered) return;
+        answered = true;
+        clearAutoAdvance();
+        disableAnswers();
+
+        // record old values for animations
+        const oldScore = score;
+        const oldXp = xp;
+        const oldLives = lives;
+
+        const isCorrect = selectedIndex === correctIndex;
+        if (isCorrect) {
+          el.classList.add('correct', 'animate-correct');
+          questionCard.classList.add('glow-correct');
+          feedbackEl.textContent = cfg.feedback.correct;
+          score += cfg.settings.scorePerCorrect || 1;
+          xp += cfg.settings.xpPerCorrect || 10;
+
+          // visual stat feedback
+          const scoreItem = scoreStars.parentElement; // stat-item
+          showBubble(scoreItem, `+${cfg.settings.scorePerCorrect || 1}`, { background: '#FF8B00' });
+          bumpIcon(scoreItem.querySelector('.stat-icon'));
+
+          const xpItem = xpEl.parentElement;
+          showBubble(xpItem, `+${cfg.settings.xpPerCorrect || 10} XP`, { background: 'linear-gradient(90deg,#E27BFE,#00C1FF)' });
+          bumpIcon(xpItem.querySelector('.stat-icon'));
+          // temporarily color xp green
+          xpEl.classList.add('temp-success');
+          setTimeout(() => xpEl.classList.remove('temp-success'), 700);
+        } else {
+          el.classList.add('wrong', 'animate-wrong');
+          questionCard.classList.add('glow-wrong');
+          const correctBtn = qAll('.answer-option')[correctIndex];
+          if (correctBtn) correctBtn.classList.add('correct');
+          feedbackEl.textContent = cfg.feedback.incorrect;
+          lives = Math.max(0, lives - 1);
+          xp += cfg.settings.xpPerWrong || 0;
+
+          const lifeItem = livesEl.parentElement;
+          showBubble(lifeItem, `-${1}`, { background: '#E62E49' });
+          bumpIcon(lifeItem.querySelector('.stat-icon'), 'life');
+          livesEl.classList.add('temp-danger');
+          setTimeout(() => livesEl.classList.remove('temp-danger'), 700);
+        }
+
+        // cleanup after animations so they can run next time
+        const cleanup = (node, classes) => {
+          const onEnd = () => {
+            node.classList.remove(...classes);
+            node.removeEventListener('animationend', onEnd);
+          };
+          node.addEventListener('animationend', onEnd);
+        };
+        cleanup(el, ['animate-correct', 'animate-wrong']);
+        cleanup(questionCard, ['glow-correct', 'glow-wrong']);
+
+        // animate numeric transitions and stat UI
+        updateStats(false);
+
+        // auto-advance
+        autoAdvanceTimer = setTimeout(() => {
+          goNext();
+        }, AUTO_ADVANCE_DELAY);
+      }
+
+      function showResults() {
+        clearAutoAdvance();
+        answersEl.innerHTML = '';
+        questionText.innerHTML = cfg.results.title || 'Results';
+        const summary = document.createElement('div');
+        summary.className = 'question-text';
+        summary.style.fontWeight = 600;
+        summary.style.fontSize = '18px';
+        summary.innerHTML = `
+          Score: ${score} <br>
+          XP: ${xp} <br>
+          ${lives > 0 ? 'Completed!' : 'Out of lives'}
+        `;
+        answersEl.appendChild(summary);
+        feedbackEl.textContent = cfg.results.message || '';
+        progressFill.style.width = '100%';
+        progressText.textContent = `${total} / ${total}`;
+
+        // results: disable nav
+        updateNavButtons();
+      }
+
+      // keyboard: number keys pick + left/right for nav
+      window.addEventListener('keydown', (ev) => {
+        if (!cfg.questions.length) return;
+        const key = ev.key;
+        if (/^[1-4]$/.test(key)) {
+          const n = Number(key) - 1;
+          const btn = qAll('.answer-option')[n];
+          if (btn && !btn.classList.contains('disabled')) {
+            btn.click();
+          }
+        } else if (key === 'ArrowLeft') {
+          goPrev();
+        } else if (key === 'ArrowRight') {
+          goNext();
+        }
+      });
+
+      renderQuestion(idx);
+    }
+
+    // initialize loader with robust param handling
+    const rawFileParam = param('file') || param('topic') || '';
+    const fileBase = rawFileParam.split(/[?#]/)[0] || '';
+
+    loadExternal(rawFileParam || fileBase).then(data => {
+      const isJs = (fileBase.toLowerCase().endsWith('.js'));
+      const quizData = (isJs && window.QUIZ) ? window.QUIZ : data;
+      makeQuiz(quizData);
+    }).catch(err => {
+      console.error('Failed to load external file:', err);
+      makeQuiz(defaultQUIZ);
+      if (feedbackEl) feedbackEl.textContent = 'Failed to load external file, using embedded quiz.';
+    });
+
+    // close button
+    closeBtn && closeBtn.addEventListener('click', () => {
+      try { window.close(); } catch (e) { /* ignore */ }
+    });
+
+    // expose API for debugging
+    window.__quiz = { loadExternal, defaultQUIZ };
+  })();
+  </script>
+</body>
+</html>

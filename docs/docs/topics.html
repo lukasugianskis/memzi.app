@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Memzi | Topics</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#ffffff; --paper:#f3f6ff; --text:#0f1113; --muted:#6b7178; --border:#e9e9ea;
+      --radius:18px; --radius-sm:14px; --duration:420ms; --ease:cubic-bezier(.22,.61,.21,1);
+    }
+    *{box-sizing:border-box; font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;}
+    body{margin:0; background:var(--bg); color:var(--text);}
+    .navbar{display:flex; align-items:center; justify-content:space-between; padding:18px 6%;}
+    .logo{display:flex; align-items:center; gap:10px;}
+    .logo-icon{width:28px; height:28px;}
+    .logo-text{font-size:18px; font-weight:800;}
+
+    .hero{
+      display:flex; justify-content:center; text-align:center;
+      padding:36px 6% 10px;
+    }
+    .hero h1{margin:0; font-size:34px; font-weight:800; letter-spacing:-.2px;}
+
+    .ribbon-wrap{display:flex; justify-content:center;}
+    .ribbon{
+      background:#dfeaff; border-radius:18px; padding:12px 14px;
+      display:inline-flex; align-items:center; gap:14px; border:1px solid #d0dbff;
+      margin-top:12px;
+    }
+    .tick{width:26px; height:26px; border-radius:999px; background:#2a65ff; color:#fff;
+      display:flex; align-items:center; justify-content:center;}
+
+    .search-wrap{display:flex; justify-content:center; margin:18px 0;}
+    .search{
+      width:min(760px, 92%); height:56px; border-radius:16px; border:1px solid var(--border);
+      background:#f4f4f6; padding:0 16px 0 48px; font-size:15px; color:#1b1e22;
+      background-image:url('data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%228b8f97%22 stroke-width=%222%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%227%22/%3E%3Cpath d=%22M21 21l-3.5-3.5%22/%3E%3C/svg%3E');
+      background-repeat:no-repeat; background-size:20px; background-position:16px center;
+    }
+
+    /* Centered column of topic cards */
+    .wrap{display:flex; justify-content:center; padding:0 6% 80px;}
+    .column{width:min(760px, 100%);}
+
+    .topic-card{
+      border:1px solid var(--border); background:#fff; border-radius:var(--radius);
+      padding:18px; margin:12px 0; overflow:hidden;
+      transition:border-color .2s ease, background .2s ease;
+    }
+    .topic-head{
+      display:flex; align-items:center; gap:12px; cursor:pointer;
+    }
+    .bullet{width:14px; height:14px; border-radius:50%; background:#d1d8ff; box-shadow:inset 0 0 0 3px #edf1ff;}
+    .t-title{font-weight:800;}
+    .count{margin-left:auto; color:#8a8f97;}
+    .chev{color:#adb0b6; transition:transform .25s var(--ease);}
+    .topic-card.open .chev{transform:rotate(180deg);}
+
+    /* Smooth dropdown using height animation */
+    .panel{
+      overflow:hidden; height:0; transition:height var(--duration) var(--ease);
+    }
+
+    /* Subtopic cards (vertical, smaller) */
+    .sub-col{display:flex; flex-direction:column; gap:10px; padding:12px 4px 4px 26px;}
+    .sub-card{
+      display:flex; align-items:center; gap:10px;
+      border:1px solid var(--border); background:#fafbfe; border-radius:var(--radius-sm);
+      padding:12px 14px; text-decoration:none; color:#1f2329; font-weight:700;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .sub-card:hover{ transform:translateX(4px); background:#f0f3ff; border-color:#dfe5ff; }
+    .sub-icon{width:28px; height:28px; border-radius:10px; background:#e8edff; display:flex; align-items:center; justify-content:center; color:#5a6bff;}
+    .chip{margin-left:auto; color:#8a8f97; font-weight:600; font-size:13px;}
+
+    @media (prefers-reduced-motion: reduce){
+      .panel{ transition:none; }
+      .sub-card{ transition:none; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">
+      <img src="webicon.svg" alt="Memzi" class="logo-icon">
+      <div class="logo-text">memzi.app</div>
+    </div>
+    <a href="subjects.html" style="text-decoration:none; color:#6b7178; font-weight:600;">All subjects</a>
+  </nav>
+
+  <section class="hero">
+    <h1 id="subjectTitle">Subject</h1>
+  </section>
+  <div class="ribbon-wrap">
+    <div class="ribbon">
+      <div class="tick"><i class="fa-solid fa-check"></i></div>
+      <div style="font-weight:700; color:#2a65ff;">Written by official CIE examiners</div>
+      <a href="#" style="margin-left:8px; color:#2a65ff; font-weight:700; text-decoration:none;">Learn more <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:12px;"></i></a>
+    </div>
+  </div>
+
+  <div class="search-wrap">
+    <input class="search" id="search" placeholder="Search this subject..." />
+  </div>
+
+  <div class="wrap">
+    <main class="column" id="list"></main>
+  </div>
+
+  <script>
+    // Subject param
+    const subject = new URLSearchParams(location.search).get('subject') || 'Biology';
+    document.getElementById('subjectTitle').textContent = subject;
+
+    // Syllabus data
+    const SYL = {
+      Biology: [
+        { name:'Cells', subs:[
+          {label:'Cell structure', ready:true},
+          {label:'Magnification and microscopes', ready:true},
+          {label:'Prokaryotic vs eukaryotic', ready:false},
+        ]},
+        { name:'Biological molecules', subs:[ {label:'Carbohydrates'},{label:'Proteins'},{label:'Lipids'} ] },
+        { name:'Enzymes', subs:[ {label:'Enzyme action'},{label:'Temperature and pH effects'} ] },
+        { name:'Plant nutrition', subs:[ {label:'Photosynthesis'},{label:'Leaf structure'} ] }
+      ],
+      Chemistry: [
+        { name:'States of matter & atomic model', subs:[ {label:'Solid liquid gas'}, {label:'Kinetic theory basics'} ] },
+        { name:'Atomic structure', subs:[ {label:'Protons neutrons electrons'} ] },
+        { name:'Stoichiometry', subs:[ {label:'Mole concept'}, {label:'Empirical formula'} ] }
+      ],
+      Physics: [
+        { name:'Forces & motion', subs:[ {label:'Speed velocity acceleration'}, {label:"Newton’s laws"} ] },
+        { name:'Energy', subs:[ {label:'Work and power'} ] },
+        { name:'Electricity', subs:[ {label:"Circuits and Ohm’s law"} ] }
+      ]
+    };
+
+    const data = SYL[subject] || [];
+    const list = document.getElementById('list');
+
+    function countFor(topic){ return Math.floor(24 + Math.random()*40); }
+
+    // Build topic rows with animated panel height
+    function buildTopic(topic){
+      const card = document.createElement('div');
+      card.className = 'topic-card';
+      const head = document.createElement('div');
+      head.className = 'topic-head';
+      head.innerHTML = `
+        <div class="bullet"></div>
+        <div class="t-title">${topic.name}</div>
+        <div class="count">${countFor(topic)} questions</div>
+        <i class="fa-solid fa-chevron-down chev"></i>
+      `;
+      const panel = document.createElement('div');
+      panel.className = 'panel';
+      const col = document.createElement('div');
+      col.className = 'sub-col';
+
+      topic.subs.forEach(s=>{
+        const a = document.createElement('a');
+        a.className = 'sub-card';
+        a.href = `questionbank.html?subject=${encodeURIComponent(subject)}&topic=${encodeURIComponent(topic.name)}&subtopic=${encodeURIComponent(s.label)}`;
+        a.innerHTML = `
+          <div class="sub-icon"><i class="fa-solid fa-book"></i></div>
+          <span>${s.label}</span>
+          <span class="chip">${s.ready ? 'quiz ready' : 'coming soon'}</span>
+        `;
+        col.appendChild(a);
+      });
+
+      panel.appendChild(col);
+
+      head.addEventListener('click', ()=>{
+        const open = card.classList.toggle('open');
+        if(open){
+          // Expand to natural height
+          panel.style.height = 'auto';
+          const h = panel.scrollHeight + 'px';
+          panel.style.height = '0px';
+          // next frame for transition
+          requestAnimationFrame(()=>{ panel.style.height = h; });
+        } else {
+          panel.style.height = panel.scrollHeight + 'px';
+          requestAnimationFrame(()=>{ panel.style.height = '0px'; });
+        }
+      });
+
+      // After transition ends on expand, set height auto for flexible content
+      panel.addEventListener('transitionend', (e)=>{
+        if(e.propertyName !== 'height') return;
+        if(card.classList.contains('open')){
+          panel.style.height = 'auto';
+        }
+      });
+
+      card.appendChild(head);
+      card.appendChild(panel);
+      return card;
+    }
+
+    function render(filter=''){
+      list.innerHTML = '';
+      data
+        .filter(t => t.name.toLowerCase().includes(filter.toLowerCase()))
+        .forEach(t => list.appendChild(buildTopic(t)));
+    }
+
+    render('');
+    document.getElementById('search').addEventListener('input', e=>render(e.target.value));
+  </script>
+</body>
+</html>

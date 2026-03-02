@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Memzi | Quiz</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#ffffff; --paper:#f8f9fb; --text:#101213; --muted:#6b6f76; --border:#e9e9ea;
+      --accent:#1c93ff; --accentSoft:#eaf4ff; --good:#2fb66d; --bad:#ef4455;
+    }
+    *{box-sizing:border-box; font-family:Inter, system-ui, sans-serif;}
+    body{margin:0; background:var(--bg); color:var(--text);}
+    .bar-wrap{padding:18px 6%; background:var(--paper); border-bottom:1px solid var(--border);}
+    .crumbs{display:flex; align-items:center; gap:10px; color:var(--muted); font-size:14px;}
+    .crumbs b{color:var(--text);}
+    .progress{height:6px; border-radius:99px; background:#eef1f4; margin-top:12px; overflow:hidden;}
+    .progress>div{height:100%; width:0%; background:var(--accent); transition:width .25s ease;}
+
+    /* Center stage */
+    .stage{max-width:900px; margin:24px auto; padding:0 6%;}
+    .q-card{
+      background:#fff; border:2px solid #cfe6ff; border-radius:18px; padding:22px;
+      box-shadow:0 1px 0 rgba(0,0,0,.04);
+    }
+    .q-title{font-weight:800; font-size:20px; line-height:1.4;}
+    .meta{display:flex; gap:12px; color:#7a7f86; font-size:13px; margin-bottom:10px;}
+    .pill{display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; background:#f6f8fb; border:1px solid var(--border);}
+    .choices{margin-top:16px; display:grid; gap:12px;}
+    .choice{
+      border:1.5px solid var(--border); border-radius:14px; padding:14px; background:#fff; cursor:pointer;
+      transition:border-color .12s ease, background .12s ease;
+    }
+    .choice:hover{background:#fafcff; border-color:#e5e9ef;}
+    .choice.correct{border-color:var(--good); background:#ecf9f2;}
+    .choice.wrong{border-color:var(--bad); background:#feeff1;}
+
+    .fill{display:flex; gap:10px; margin-top:16px;}
+    .input{flex:1; height:46px; border-radius:12px; border:1.5px solid var(--border); padding:0 12px; font-size:16px;}
+    .actions{display:flex; gap:10px; margin-top:16px;}
+    .btn{display:inline-flex; align-items:center; gap:8px; height:44px; padding:0 16px; border-radius:999px; border:1px solid var(--border); background:#fff; color:#2b2f36; font-weight:700; cursor:pointer;}
+    .btn-primary{background:var(--accent); color:#fff; border-color:var(--accent);}
+    .btn:disabled{opacity:.55; cursor:not-allowed;}
+
+    /* Connect */
+    .connect{margin-top:16px; display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+    .col{display:grid; gap:10px;}
+    .item{
+      border:1.5px solid var(--border); border-radius:14px; padding:12px; background:#fff; cursor:pointer;
+      transition:border-color .12s ease, background .12s ease;
+    }
+    .item:hover{background:#fafcff; border-color:#e5e9ef;}
+    .item.active{background:var(--accentSoft); border-color:#b8ddff;}
+    .item.done{opacity:.6;}
+
+    .footer{max-width:900px; margin:8px auto 28px; padding:0 6%;}
+    .hint-reveal{display:flex; gap:10px;}
+  </style>
+</head>
+<body>
+  <div class="bar-wrap">
+    <div class="crumbs">
+      <span>Subject: <b id="c-sub">—</b></span>
+      <span>Topic: <b id="c-top">—</b></span>
+      <span>Subtopic: <b id="c-subtop">—</b></span>
+    </div>
+    <div class="progress"><div id="bar"></div></div>
+  </div>
+
+  <main class="stage" id="stage"></main>
+
+  <div class="footer">
+    <div class="hint-reveal">
+      <button class="btn" id="hint"><i class="fa-solid fa-key"></i> Hint</button>
+      <button class="btn" id="reveal"><i class="fa-solid fa-book-open"></i> Reveal</button>
+      <div style="flex:1"></div>
+      <button class="btn" id="restart">Restart</button>
+      <button class="btn btn-primary" id="next">Next</button>
+    </div>
+  </div>
+
+  <script>
+    // Params
+    const p = new URLSearchParams(location.search);
+    const subject = p.get('subject')||''; const topic=p.get('topic')||''; const subtopic=p.get('subtopic')||'';
+    document.getElementById('c-sub').textContent = subject || '—';
+    document.getElementById('c-top').textContent = topic || '—';
+    document.getElementById('c-subtop').textContent = subtopic || '—';
+
+    // Data (IGCSE CIE) — biology first two subtopics populated
+    const QB = {
+      Biology:{
+        Cells:{
+          'Cell structure':[
+            {type:'mcq', q:'Which cell structure controls the activities of the cell?', options:['Chloroplast','Nucleus','Ribosomes','Cell wall'], answer:'Nucleus', hint:'It contains DNA.'},
+            {type:'mcq', q:'Where does aerobic respiration mostly occur?', options:['Vacuole','Mitochondria','Golgi body','Rough ER'], answer:'Mitochondria', hint:'The powerhouse.'},
+            {type:'fill', q:'Plant cells have a rigid _____ made of cellulose that provides support.', answer:['cell wall','the cell wall']},
+            {type:'connect', q:'Match organelles to functions.', left:['Ribosomes','Nucleus','Chloroplast','Cell membrane'], right:['Controls activities','Photosynthesis','Protein synthesis','Partially permeable barrier'],
+              map:{'Ribosomes':'Protein synthesis','Nucleus':'Controls activities','Chloroplast':'Photosynthesis','Cell membrane':'Partially permeable barrier'}}
+          ],
+          'Magnification and microscopes':[
+            {type:'mcq', q:'Magnification equals:', options:['image size ÷ actual size','actual size ÷ image size','field of view ÷ image size','resolution ÷ pixel size'], answer:'image size ÷ actual size', hint:'Image on top, real on bottom.'},
+            {type:'fill', q:'A specimen is 2 mm and the image is 50 mm. Magnification is _____×.', answer:['25','25x','25 ×','25 times']},
+            {type:'connect', q:'Match parts to roles.', left:['Objective lens','Stage','Coarse focus','Light source'], right:['Holds slide','Provides illumination','Large focus adjustments','Provides magnification'],
+              map:{'Objective lens':'Provides magnification','Stage':'Holds slide','Coarse focus':'Large focus adjustments','Light source':'Provides illumination'}}
+          ],
+          'Prokaryotic vs eukaryotic':[]
+        },
+        'Biological molecules':{'Carbohydrates':[],'Proteins':[],'Lipids':[]},
+        Enzymes:{'Enzyme action':[],'Temperature and pH effects':[]},
+        'Plant nutrition':{'Photosynthesis':[],'Leaf structure':[]}
+      },
+      Chemistry:{'States of matter':{'Solid liquid gas':[]}, 'Atomic structure':{'Protons neutrons electrons':[]}, Stoichiometry:{'Mole concept':[],'Empirical formula':[]}},
+      Physics:{'Forces and motion':{'Speed velocity acceleration':[],"Newton’s laws":[]}, Energy:{'Work and power':[]}, Electricity:{"Circuits and Ohm’s law":[]}}
+    };
+
+    const questions = ((((QB[subject]||{})[topic]||{})[subtopic])||[]);
+    const stage = document.getElementById('stage');
+    const bar = document.getElementById('bar');
+    const nextBtn = document.getElementById('next');
+    const restartBtn = document.getElementById('restart');
+    const hintBtn = document.getElementById('hint');
+    const revealBtn = document.getElementById('reveal');
+
+    let idx = 0;
+
+    function progress(){ bar.style.width = (questions.length? (idx/questions.length)*100 : 0)+'%'; }
+    function oops(){
+      stage.innerHTML = `
+        <div class="q-card" style="border-color:#eee;">
+          <div class="q-title" style="margin-bottom:8px;">Oops — seems like we haven’t added anything yet.</div>
+          <div style="color:#6b6f76; font-size:14px;">${subject} · ${topic} · ${subtopic}</div>
+          <div class="actions" style="margin-top:14px;">
+            <a class="btn" href="subjects.html"><i class="fa-solid fa-arrow-left"></i> Choose another subtopic</a>
+          </div>
+        </div>`;
+      nextBtn.disabled = true; hintBtn.disabled = true; revealBtn.disabled = true;
+    }
+
+    function render(){
+      if(!questions.length) return oops();
+      nextBtn.disabled = false; hintBtn.disabled = false; revealBtn.disabled = false;
+      const q = questions[idx];
+      stage.innerHTML = `
+        <div class="q-card">
+          <div class="meta">
+            <span class="pill"><i class="fa-solid fa-seedling"></i> New</span>
+            <span class="pill"><i class="fa-solid fa-star"></i> ${idx+1} / ${questions.length}</span>
+          </div>
+          <div class="q-title">${q.q}</div>
+          <div id="content"></div>
+        </div>
+      `;
+      const content = document.getElementById('content');
+
+      if(q.type==='mcq'){
+        const wrap = document.createElement('div'); wrap.className='choices';
+        q.options.forEach(opt=>{
+          const el = document.createElement('div');
+          el.className='choice'; el.textContent=opt;
+          el.addEventListener('click', ()=>{
+            [...wrap.children].forEach(c=>c.classList.remove('correct','wrong'));
+            el.classList.add(opt===q.answer ? 'correct':'wrong');
+          });
+          wrap.appendChild(el);
+        });
+        content.appendChild(wrap);
+      }
+
+      if(q.type==='fill'){
+        const fill = document.createElement('div'); fill.className='fill';
+        const input = document.createElement('input'); input.className='input'; input.placeholder='Type your answer';
+        const check = document.createElement('button'); check.className='btn btn-primary'; check.textContent='Check';
+        check.addEventListener('click', ()=>{
+          const val = (input.value||'').trim().toLowerCase();
+          const ok = (q.answer||[]).map(a=>a.toLowerCase().trim());
+          const correct = ok.includes(val);
+          input.style.borderColor = correct? 'var(--good)':'var(--bad)';
+          input.style.background = correct? '#ecf9f2':'#feeff1';
+        });
+        fill.appendChild(input); fill.appendChild(check); content.appendChild(fill);
+      }
+
+      if(q.type==='connect'){
+        const conn = document.createElement('div'); conn.className='connect';
+        const left = document.createElement('div'); left.className='col';
+        const right = document.createElement('div'); right.className='col';
+        let activeLeft = null;
+
+        q.left.forEach(L=>{
+          const it = document.createElement('div'); it.className='item'; it.textContent=L;
+          it.addEventListener('click', ()=>{
+            [...left.children].forEach(c=>c.classList.remove('active'));
+            it.classList.add('active'); activeLeft = L;
+          });
+          left.appendChild(it);
+        });
+
+        q.right.forEach(R=>{
+          const it = document.createElement('div'); it.className='item'; it.textContent=R;
+          it.addEventListener('click', ()=>{
+            if(!activeLeft || it.classList.contains('done')) return;
+            const ok = q.map[activeLeft] === R;
+            const leftActive = [...left.children].find(c=>c.classList.contains('active'));
+            if(leftActive){
+              leftActive.classList.remove('active');
+              leftActive.classList.add('done');
+              leftActive.style.borderColor = ok? 'var(--good)':'var(--bad)';
+              leftActive.style.background = ok? '#ecf9f2':'#feeff1';
+            }
+            it.classList.add('done');
+          });
+          right.appendChild(it);
+        });
+
+        conn.appendChild(left); conn.appendChild(right);
+        content.appendChild(conn);
+      }
+
+      progress();
+    }
+
+    // Controls
+    nextBtn.addEventListener('click', ()=>{
+      idx++;
+      if(idx>=questions.length){
+        bar.style.width='100%';
+        stage.innerHTML = `
+          <div class="q-card">
+            <div class="q-title" style="margin-bottom:8px;">Nice! You finished ${subject} · ${topic} · ${subtopic}</div>
+            <div style="color:#6b6f76; font-size:14px;">Pick another subtopic or restart.</div>
+            <div class="actions" style="margin-top:16px;">
+              <a class="btn" href="subjects.html"><i class="fa-solid fa-arrow-left"></i> Subjects</a>
+              <button class="btn btn-primary" id="again"><i class="fa-solid fa-rotate-right"></i> Restart</button>
+            </div>
+          </div>`;
+        document.getElementById('again')?.addEventListener('click', ()=>{ idx=0; render(); });
+      }else{
+        render();
+      }
+    });
+    restartBtn.addEventListener('click', ()=>{ idx=0; render(); });
+
+    hintBtn.addEventListener('click', ()=>{
+      const q = questions[idx]; if(!q) return;
+      alert(q.hint || 'Tip: eliminate clearly wrong answers and focus on definitions.');
+    });
+    revealBtn.addEventListener('click', ()=>{
+      const q = questions[idx]; if(!q) return;
+      let ans = '';
+      if(q.type==='mcq') ans = q.answer;
+      if(q.type==='fill') ans = (q.answer||[])[0]||'(no answer)';
+      if(q.type==='connect') ans = 'Pairs:\n' + Object.entries(q.map).map(([l,r])=>`• ${l} → ${r}`).join('\n');
+      alert(ans);
+    });
+
+    // Start
+    if(!questions.length) oops(); else render();
+  </script>
+</body>
+</html>

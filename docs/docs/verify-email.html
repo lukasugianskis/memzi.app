@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Verify Email</title>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<style>
+body { font-family: system-ui; background:#f6f7f9; display:flex; align-items:center; justify-content:center; height:100vh; }
+.card { width:420px; background:#fff; padding:40px; border-radius:24px; text-align:center; }
+input, button { width:100%; padding:14px; margin-top:12px; border-radius:999px; }
+button { background:#0f172a; color:white; border:none; }
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>Verify your email</h2>
+  <p>Enter the 5-digit code we sent</p>
+  <input id="codeInput" placeholder="12345">
+  <button onclick="verify()">Verify</button>
+</div>
+
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyC55Q_Udk2c17VwWWFGO3u-TooNMqYhRmw",
+  authDomain: "auth-knowji.firebaseapp.com",
+  projectId: "auth-knowji"
+});
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+async function verify() {
+  const user = auth.currentUser;
+  if (!user) return;
+
+  const snap = await db.collection("emailVerifications").doc(user.uid).get();
+  if (!snap.exists) return alert("No verification found");
+
+  const { code, expiresAt } = snap.data();
+
+  if (expiresAt.toDate() < new Date()) {
+    alert("Code expired");
+    return;
+  }
+
+  if (codeInput.value !== code) {
+    alert("Wrong code");
+    return;
+  }
+
+  await db.collection("users").doc(user.uid).set({
+    emailVerified: true
+  }, { merge: true });
+
+  await db.collection("emailVerifications").doc(user.uid).delete();
+
+  window.location.href = "onboarding.html";
+}
+</script>
+
+</body>
+</html>

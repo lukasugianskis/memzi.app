@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quiz — CIE IGCSE Human Nutrition</title>
+
+  <!-- Google font to get a similar neat rounded UI type -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#f6f9fb;
+      --card:#ffffff;
+      --muted:#98a3b3;
+      --accent:#26a8ff;
+      --accent-2:#0ea5e9;
+      --outline:#d9e9f7;
+      --success:#16a34a;
+      --danger:#ef4444;
+      --soft:#eef6fb;
+      --shadow: 0 6px 18px rgba(19,35,55,0.06);
+    }
+
+    html,body{height:100%;}
+    body{
+      margin:0;
+      font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
+      color:#0b1220;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* page wrapper */
+    .wrap{
+      max-width:1200px;
+      margin:32px auto;
+      padding:24px;
+    }
+
+    /* header */
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:28px;
+    }
+    .left-controls{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .icon-btn{
+      width:44px; height:44px;
+      border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      background:linear-gradient(180deg, #fff, #fafbfc);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(15,23,42,0.03);
+      cursor:pointer;
+    }
+    .course{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      width:100%;
+    }
+    .course .title{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-weight:600;
+      color:#0b1220;
+    }
+    .course .progress-wrap{
+      width:720px;
+      max-width:calc(100% - 48px);
+      margin-top:10px;
+    }
+    .progress{
+      height:12px;
+      background:linear-gradient(90deg, rgba(38,168,255,0.12) 0%, rgba(0,0,0,0.03) 100%);
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid rgba(11,17,32,0.03);
+    }
+    .progress > span{
+      display:block;
+      height:100%;
+      background:linear-gradient(90deg,var(--accent) 0%, var(--accent-2) 100%);
+      width:48%;
+      border-radius:999px;
+      transition:width 800ms cubic-bezier(.2,.9,.2,1);
+    }
+
+    .status-pill{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      background:linear-gradient(180deg,#fff,#fbfeff);
+      padding:10px 14px;
+      border-radius:999px;
+      box-shadow:var(--shadow);
+      border:1px solid rgba(15,23,42,0.03);
+      font-weight:600;
+      font-size:14px;
+    }
+
+    /* main quiz area */
+    .main{
+      display:flex;
+      justify-content:center;
+      margin-top:18px;
+    }
+    .card-wrap{
+      width:820px;
+      max-width:94%;
+    }
+
+    .card{
+      background:transparent;
+      padding:22px;
+      border-radius:18px;
+      box-sizing:border-box;
+    }
+
+    .question-card{
+      background:var(--card);
+      padding:26px;
+      border-radius:18px;
+      border:3px solid var(--outline);
+      box-shadow:var(--shadow);
+      position:relative;
+      transition:box-shadow 250ms ease, transform 180ms ease;
+    }
+    .question-card.header-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+    }
+
+    .tag{
+      color:#16a34a;
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      font-weight:700;
+      margin-bottom:12px;
+      font-size:14px;
+    }
+    .question{
+      font-size:20px;
+      font-weight:700;
+      line-height:1.35;
+      color:#071130;
+      margin:6px 0 14px 0;
+    }
+
+    .menu-dots{
+      position:absolute;
+      right:18px;
+      top:18px;
+      width:32px;height:32px;
+      border-radius:8px;
+      display:flex;align-items:center;justify-content:center;
+      cursor:pointer;
+      color:var(--muted);
+    }
+
+    /* choices */
+    .choices{
+      margin-top:20px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+    .choice{
+      background:var(--card);
+      border-radius:14px;
+      padding:20px;
+      text-align:center;
+      font-weight:700;
+      color:#0b1220;
+      border:2px solid rgba(11,17,32,0.04);
+      cursor:pointer;
+      transition:transform 160ms ease, box-shadow 160ms ease, background 200ms ease;
+      box-shadow: 0 2px 0 rgba(9,30,66,0.02) inset;
+      user-select:none;
+    }
+    .choice:hover{ transform:translateY(-3px); box-shadow: 0 10px 25px rgba(11,17,32,0.04); }
+    .choice.correct{
+      background:linear-gradient(90deg,#ecfff3,#f0fffb);
+      border-color:rgba(22,163,74,0.12);
+      color:var(--success);
+      box-shadow: 0 8px 24px rgba(16,185,129,0.06);
+    }
+    .choice.wrong{
+      background:linear-gradient(90deg,#fff2f2,#fff8f9);
+      border-color:rgba(239,68,68,0.12);
+      color:var(--danger);
+      transform:translateX(6px) rotate(-1deg);
+      animation:shake 400ms ease;
+    }
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-6px) rotate(-1deg); }
+      50% { transform: translateX(6px) rotate(1deg); }
+      75% { transform: translateX(-3px) rotate(-0.7deg); }
+      100% { transform: translateX(0); }
+    }
+
+    /* bottom controls */
+    .bottom-controls{
+      display:flex;
+      gap:14px;
+      margin-top:22px;
+      justify-content:space-between;
+      align-items:center;
+    }
+    .hint, .reveal {
+      flex:1;
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      justify-content:center;
+      padding:12px 16px;
+      border-radius:999px;
+      background:var(--card);
+      border:1px solid rgba(11,17,32,0.04);
+      cursor:pointer;
+      font-weight:700;
+    }
+    .hint .key { color:#e9a22b; }
+    .reveal .book { color:#b95bff; }
+
+    /* small XP bubble */
+    .xp-bubble{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding:8px 10px;
+      border-radius:999px;
+      background: #e9fff0;
+      color:var(--success);
+      border:1px solid rgba(16,185,129,0.12);
+      font-weight:700;
+      box-shadow: 0 6px 20px rgba(16,185,129,0.06);
+    }
+
+    /* scoreboard row */
+    .row-center{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:center;
+      margin-bottom:10px;
+    }
+
+    /* emoji confetti container */
+    .emoji-layer{
+      pointer-events:none;
+      position:fixed;
+      left:0; top:0; right:0; bottom:0;
+      overflow:hidden;
+      z-index:9999;
+    }
+    .emoji {
+      position:absolute;
+      will-change: transform, opacity;
+      font-size:26px;
+      opacity:0;
+      transform:translateY(0) rotate(0deg) scale(1);
+      animation: floatUp 1200ms forwards cubic-bezier(.2,.9,.2,1);
+      text-shadow: 0 4px 10px rgba(13,26,39,0.12);
+    }
+    @keyframes floatUp {
+      0% { opacity:0; transform: translateY(0) scale(0.6) rotate(0deg); }
+      10%{ opacity:1; }
+      70% { transform: translateY(-140px) rotate(300deg) scale(1.05); opacity:1; }
+      100% { opacity:0; transform: translateY(-260px) rotate(600deg) scale(0.9); }
+    }
+
+    /* small utilities */
+    .muted { color:var(--muted); font-weight:600; }
+    .center { text-align:center; }
+    footer.note { margin-top:26px; color:var(--muted); text-align:center; font-size:13px; }
+
+    /* responsiveness */
+    @media (max-width:720px){
+      .course .progress-wrap{ width:100%; }
+      .status-pill{ font-size:13px; padding:8px; }
+      .question{ font-size:18px; }
+      .choice{ padding:16px; font-size:15px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="left-controls">
+        <div class="icon-btn" id="closeBtn" title="Close">✕</div>
+        <div class="icon-btn" id="backBtn" title="Prev">⏮️</div>
+      </div>
+
+      <div class="course">
+        <div class="title"><span style="width:14px;height:14px;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:3px;display:inline-block"></span> CIE IGCSE Human Nutrition ▾</div>
+        <div class="progress-wrap">
+          <div class="progress" aria-hidden="true"><span id="progressFill" style="width:45%"></span></div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="icon-btn" id="settingsBtn" title="Settings">⚙️</div>
+      </div>
+    </div>
+
+    <div class="row-center">
+      <div class="status-pill" style="gap:14px;">
+        <div style="display:flex;gap:8px;align-items:center;"><span>🔑</span> <span id="keys">5</span></div>
+        <div style="display:flex;gap:8px;align-items:center;"><span>💗</span> <span id="hearts">5</span></div>
+        <div style="display:flex;gap:8px;align-items:center;"><span>⭐</span> <span id="streak">1</span></div>
+        <div style="width:12px;height:12px;background:#fff;border-radius:6px"></div>
+        <div class="xp-bubble" id="xpBubble">+320 XP 🐥</div>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="card-wrap">
+        <div class="card">
+          <div class="question-card" id="questionCard" role="region" aria-label="Question card">
+            <div class="tag">🌱 New</div>
+            <div class="menu-dots">⋯</div>
+
+            <div class="question" id="questionText">
+              Which part of the digestive system is responsible for mechanically digesting food with teeth and initiating chemical digestion of starch with carbohydrase enzymes?
+            </div>
+
+            <div class="choices" id="choices">
+              <!-- options injected here -->
+            </div>
+
+            <div class="bottom-controls">
+              <button class="hint" id="hintBtn"><span class="key">🔑</span> Hint</button>
+              <button class="reveal" id="revealBtn"><span class="book">📖</span> Reveal</button>
+            </div>
+
+          </div>
+        </div>
+
+        <footer class="note">Tip: Click an answer. Correct answers trigger a fun emoji effect ✨</footer>
+      </div>
+    </div>
+  </div>
+
+  <div class="emoji-layer" id="emojiLayer" aria-hidden="true"></div>
+
+  <script>
+    // -- Data (a small question set) --
+    const questions = [
+      {
+        id:1,
+        text: "Which part of the digestive system is responsible for mechanically digesting food with teeth and initiating chemical digestion of starch with carbohydrase enzymes?",
+        choices: ["Small intestine","Oesophagus","Stomach","Mouth and salivary glands"],
+        answerIndex: 3,
+        hint: "Think where chewing happens and saliva contains amylase.",
+        explanation: "The mouth (and salivary glands) mechanically digest food with teeth and saliva contains amylase (a carbohydrase) which begins starch digestion."
+      },
+      {
+        id:2,
+        text: "Which nutrient is primarily broken down in the stomach?",
+        choices: ["Fats","Proteins","Carbohydrates","Minerals"],
+        answerIndex: 1,
+        hint: "Pepsin acts here.",
+        explanation: "Proteins are mainly digested in the stomach by pepsin and acidic conditions."
+      }
+    ];
+
+    // -- State --
+    let current = 0;
+    let xp = 320;
+    let progress = 45; // percent
+    let keys = 5, hearts = 5, streak = 1;
+    let locked = false;
+
+    // -- DOM refs --
+    const qText = document.getElementById('questionText');
+    const choicesEl = document.getElementById('choices');
+    const hintBtn = document.getElementById('hintBtn');
+    const revealBtn = document.getElementById('revealBtn');
+    const xpBubble = document.getElementById('xpBubble');
+    const progressFill = document.getElementById('progressFill');
+    const emojiLayer = document.getElementById('emojiLayer');
+
+    // render a question
+    function renderQuestion(index){
+      locked = false;
+      const q = questions[index];
+      qText.textContent = q.text;
+      choicesEl.innerHTML = '';
+      q.choices.forEach((c,i)=>{
+        const btn = document.createElement('button');
+        btn.className = 'choice';
+        btn.setAttribute('data-index', i);
+        btn.innerText = c;
+        btn.addEventListener('click', onChoice);
+        choicesEl.appendChild(btn);
+      });
+      // update small status text
+      document.getElementById('keys').textContent = keys;
+      document.getElementById('hearts').textContent = hearts;
+      document.getElementById('streak').textContent = streak;
+      xpBubble.textContent = `+${xp} XP 🐥`;
+      progressFill.style.width = progress + '%';
+    }
+
+    // choice handler
+    function onChoice(e){
+      if(locked) return;
+      locked = true;
+      const btn = e.currentTarget;
+      const selected = Number(btn.getAttribute('data-index'));
+      const q = questions[current];
+      const correctIndex = q.answerIndex;
+
+      // disable all choices to prevent double-click
+      const all = document.querySelectorAll('.choice');
+      all.forEach(el => el.style.pointerEvents = 'none');
+
+      if(selected === correctIndex){
+        // correct
+        btn.classList.add('correct');
+
+        // update state
+        xp += 40;
+        keys = Math.min(99, keys + 0); // nothing but example
+        streak += 1;
+        progress = Math.min(100, progress + 12);
+
+        // show emojis and xp pop
+        spawnEmojis(['🎉','✨','🐥','👏','🍀','💫'], 22);
+        animateXPGain();
+
+        // reveal correct visually for a moment then enable next question
+        setTimeout(()=> {
+          // highlight correct if not selected (in case multiple correct)
+          all.forEach((el, idx) => {
+            if(idx === correctIndex) el.classList.add('correct');
+          });
+        }, 120);
+
+        setTimeout(()=> nextQuestion(), 1200);
+
+      } else {
+        // wrong
+        btn.classList.add('wrong');
+        hearts = Math.max(0, hearts - 1);
+        streak = 0;
+        // flash the real answer
+        all.forEach((el, idx) => {
+          if(idx === correctIndex){
+            el.classList.add('correct');
+          }
+        });
+
+        // small shake and allow next question after short delay
+        setTimeout(()=> {
+          locked = false;
+          // allow clicking "reveal" or click any to go next
+        }, 800);
+      }
+
+      // update UI counts immediately
+      document.getElementById('hearts').textContent = hearts;
+      document.getElementById('streak').textContent = streak;
+      document.getElementById('keys').textContent = keys;
+      xpBubble.textContent = `+${xp} XP 🐥`;
+      progressFill.style.width = progress + '%';
+    }
+
+    // next question
+    function nextQuestion(){
+      current = (current + 1) % questions.length;
+      renderQuestion(current);
+    }
+
+    // hint and reveal behaviour
+    hintBtn.addEventListener('click', ()=>{
+      const h = questions[current].hint;
+      // simple inline small pop
+      hintBtn.textContent = '💡 ' + h;
+      hintBtn.style.background = 'linear-gradient(90deg,#fffef8,#fbfcf9)';
+      setTimeout(()=> {
+        hintBtn.textContent = '🔑 Hint';
+        hintBtn.style.background = '';
+      }, 4000);
+    });
+
+    revealBtn.addEventListener('click', ()=>{
+      const q = questions[current];
+      // highlight the correct answer and show explanation
+      const all = document.querySelectorAll('.choice');
+      all.forEach((el, idx) => {
+        el.style.pointerEvents = 'none';
+        if(idx === q.answerIndex) el.classList.add('correct');
+      });
+
+      // show short explanation by temporarily replacing reveal button text
+      revealBtn.textContent = '📖 ' + q.explanation;
+      setTimeout(()=> {
+        revealBtn.textContent = '📖 Reveal';
+      }, 7000);
+    });
+
+    // XP animation: tiny pop effect
+    function animateXPGain(){
+      xpBubble.animate([
+        { transform: 'translateY(0) scale(1)' },
+        { transform: 'translateY(-8px) scale(1.07)' },
+        { transform: 'translateY(0) scale(1)' }
+      ], { duration: 900, easing:'cubic-bezier(.2,.9,.2,1)'});
+    }
+
+    // emoji confetti effect: spawn many emoji elements with random positions
+    function spawnEmojis(list, count=18){
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const layer = emojiLayer;
+      for(let i=0;i<count;i++){
+        const el = document.createElement('div');
+        el.className = 'emoji';
+        el.textContent = list[Math.floor(Math.random()*list.length)];
+        const left = Math.random() * (w * 0.6) + (w*0.2); // biased center region
+        const top = Math.random() * (h * 0.6) + (h*0.15);
+        const delay = Math.random()*200;
+        const size = 18 + Math.random()*18;
+        el.style.left = left + 'px';
+        el.style.top = top + 'px';
+        el.style.fontSize = size + 'px';
+        el.style.animationDelay = delay + 'ms';
+        layer.appendChild(el);
+
+        // remove after animation
+        setTimeout(()=> el.remove(), 1600 + delay);
+      }
+    }
+
+    // initial render
+    renderQuestion(current);
+
+    // keyboard navigation: 1-4 choose options, n for next
+    window.addEventListener('keydown', (e)=>{
+      if(e.key >= '1' && e.key <= '4'){
+        const idx = Number(e.key) - 1;
+        const btn = document.querySelector(`.choice[data-index="${idx}"]`);
+        if(btn) btn.click();
+      }
+      if(e.key.toLowerCase() === 'n'){
+        nextQuestion();
+      }
+    });
+
+    // small niceties: clicking XP bubble gives small confetti
+    xpBubble.addEventListener('click', ()=> spawnEmojis(['✨','💫','🎉','🎈'], 16));
+
+    // simple accessibility: focus styles
+    document.addEventListener('focusin', (e)=>{
+      if(e.target.classList && e.target.classList.contains('choice')) {
+        e.target.style.boxShadow = '0 12px 30px rgba(9,30,66,0.08)';
+      }
+    });
+    document.addEventListener('focusout', (e)=>{
+      if(e.target.classList && e.target.classList.contains('choice')) {
+        e.target.style.boxShadow = '';
+      }
+    });
+
+    // prevent the three-dot menu from selecting text
+    document.querySelectorAll('.menu-dots, .icon-btn').forEach(n => {
+      n.addEventListener('click', ()=> {
+        n.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}], {duration:500});
+      });
+    });
+
+    // handle close/back btn for demo (they just animate)
+    document.getElementById('closeBtn').addEventListener('click', ()=>{
+      document.querySelector('.wrap').animate([{opacity:1},{opacity:0}], {duration:420}).onfinish = () => {
+        // For demo, we'll reset
+        document.querySelector('.wrap').style.opacity = 1;
+        spawnEmojis(['👋','✨','🧭'], 8);
+      };
+    });
+
+  </script>
+</body>
+</html>
